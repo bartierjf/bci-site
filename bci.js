@@ -303,22 +303,24 @@ function submitLead(form) {
   });
 }
 
-// Ouverture de la modale de reservation d'ouvrage, depuis la section Livres.
+// Ouverture de la modale de liste d'attente d'ouvrage, depuis la section Livres.
+// Vocabulaire "liste d'attente" assume (art. L.111-1 Code conso) : aucun
+// engagement contractuel, aucun paiement, aucun exemplaire reserve.
 function openBookForm(livre) {
   var titres = {
-    'manifeste':     'Pre-commander le Manifeste',
-    'indice-omega':  "Alerte parution - L'indice omega",
-    'cas-pratiques': "S'inscrire - 20 cas pratiques"
+    'manifeste':     "Liste d'attente - Manifeste de la Patrimetrologie",
+    'indice-omega':  "Liste d'attente - L'indice omega",
+    'cas-pratiques': "Liste d'attente - 20 cas pratiques"
   };
   var soustitres = {
-    'manifeste':     'Reservez votre exemplaire du manifeste fondateur de la Patrimetrologie. Parution automne 2026. Envoi prioritaire aux pre-commandes.',
-    'indice-omega':  "Soyez alerte des la parution du cahier technique de l'indice omega (edition 2027). Tirage limite, reserve aux praticiens.",
-    'cas-pratiques': 'Inscrivez-vous pour recevoir un extrait gratuit et etre prevenu de la parution du recueil de 20 cas pratiques (edition 2027).'
+    'manifeste':     "Inscrivez-vous pour etre informe de la parution prevue a l'automne 2026. Aucun engagement, aucun paiement n'est demande. Vous recevez un courriel a la sortie effective de l'ouvrage.",
+    'indice-omega':  "Inscrivez-vous pour etre informe de la parution prevue en 2027 du cahier methodologique. Aucun engagement, aucun paiement n'est demande.",
+    'cas-pratiques': "Inscrivez-vous pour recevoir un extrait gratuit et etre informe de la parution prevue en 2027 du recueil. Aucun engagement, aucun paiement n'est demande."
   };
   var t  = document.getElementById('bookModalTitle');
   var st = document.getElementById('bookModalSubtitle');
   var lv = document.getElementById('bookFormLivre');
-  if (t)  { t.textContent  = titres[livre] || 'Reserver mon exemplaire'; }
+  if (t)  { t.textContent  = titres[livre] || "Liste d'attente"; }
   if (st) { st.textContent = soustitres[livre] || ''; }
   if (lv) { lv.value = livre; }
   openModal('book');
@@ -329,7 +331,7 @@ function submitBookForm(form) {
   envoyerDemande(form, {
     cle: CLE_PATRIMOINE, destinataire: DEST_PATRIMOINE,
     entite: 'BCI Patrimoine et Finance',
-    objet: "Reservation d'ouvrage", type: 'book'
+    objet: "Inscription liste d'attente ouvrage", type: 'book'
   });
 }
 
