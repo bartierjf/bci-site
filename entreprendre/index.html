@@ -21,8 +21,10 @@
    COLOUR white or night ink, indigo #2a3bc4 dominant (indigo dyed cloth), sand #f2e2bf support, terracotta #e0532a accent
    TYPE Lexend, built for reading ease, 800 for titles, 400 for text
    LAYOUT top bar, route band full width, then the week list; lessons in one reading column with tools beside on wide screens */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1220);--ink:light-dark(#151826,#eef0f8);--soft:light-dark(#5b6075,#a9aec4);--ind:light-dark(#2a3bc4,#8f9bff);--indbg:light-dark(#2a3bc4,#1b2470);--sand:light-dark(#f2e2bf,#2a2516);--ter:light-dark(#e0532a,#ff8a5c);--line:light-dark(#dcdfea,#2b3048);--card:light-dark(#f6f7fb,#171b2e);--ok:light-dark(#127a3e,#5fd18f);--ko:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#151826;--soft:#5b6075;--ind:#2a3bc4;--indbg:#2a3bc4;--sand:#f2e2bf;--ter:#e0532a;--line:#dcdfea;--card:#f6f7fb;--ok:#127a3e;--ko:#b3261e}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1220;--ink:#eef0f8;--soft:#a9aec4;--ind:#8f9bff;--indbg:#1b2470;--sand:#2a2516;--ter:#ff8a5c;--line:#2b3048;--card:#171b2e;--ok:#5fd18f;--ko:#ff8a80}}
+:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--ink:#151826;--soft:#5b6075;--ind:#2a3bc4;--indbg:#2a3bc4;--sand:#f2e2bf;--ter:#e0532a;--line:#dcdfea;--card:#f6f7fb;--ok:#127a3e;--ko:#b3261e}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1220;--ink:#eef0f8;--soft:#a9aec4;--ind:#8f9bff;--indbg:#1b2470;--sand:#2a2516;--ter:#ff8a5c;--line:#2b3048;--card:#171b2e;--ok:#5fd18f;--ko:#ff8a80}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
