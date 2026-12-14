@@ -240,6 +240,7 @@ button,input,textarea,select{font:inherit;font-size:16px}
 
 <script src="jspdf.umd.min.js"></script>
 <script src="qrcode.js"></script>
+<script src="lz-string.min.js"></script>
 <script>
 {
 const L = {
@@ -496,17 +497,35 @@ function drawRoute(){
   s.querySelectorAll('[data-go]').forEach(g=>g.onclick=()=>{location.hash='semaine-'+g.dataset.go});
 }
 
-function code(){const x=Object.assign({},S,{sv:new Date().toLocaleString(S.lang==='fr'?'fr-FR':'en-GB')});return 'HTR1-'+btoa(unescape(encodeURIComponent(JSON.stringify(x))))}
-function restore(txt){try{const m=String(txt).match(/HTR1-([A-Za-z0-9+\/=]+)/);if(!m)throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-  if(typeof o!=='object'||!o||!('lang' in o))throw 0;S=Object.assign({id:{},chosen:true,lang:'fr',seq:0,done:{},quiz:{},sheet:{},calc:null,zone:'a'},o);S.chosen=true;S.qv=o.qv||0;migrateQ();migrate8();if(!S.w)S.w={1:{seq:S.seq,done:S.done,quiz:S.quiz,qset:S.qset||{},sheet:S.sheet,mis:S.mis||{}}};useWeek(WK,true);save();return true}catch(e){return false}}
+function code(){
+  const x=Object.assign({},S,{sv:new Date().toLocaleString(S.lang==='fr'?'fr-FR':'en-GB')});
+  const json=JSON.stringify(x);
+  const base=location.origin+location.pathname.replace(/[^/]*$/,'');
+  if(window.LZString){return base+'#r='+LZString.compressToEncodedURIComponent(json)}
+  return 'HTR1-'+btoa(unescape(encodeURIComponent(json)));
+}
+function restore(txt){try{
+  const s=String(txt).trim();
+  let json=null;
+  const mNew=s.match(/[#?&]r=([A-Za-z0-9+\-$]+)/);
+  if(mNew&&window.LZString){json=LZString.decompressFromEncodedURIComponent(mNew[1])}
+  if(!json){const mOld=s.match(/HTR1-([A-Za-z0-9+\/=]+)/);if(mOld)json=decodeURIComponent(escape(atob(mOld[1])))}
+  if(!json)throw 0;
+  const o=JSON.parse(json);
+  if(typeof o!=='object'||!o||!('lang' in o))throw 0;
+  S=Object.assign({id:{},chosen:true,lang:'fr',seq:0,done:{},quiz:{},sheet:{},calc:null,zone:'a'},o);
+  S.chosen=true;S.qv=o.qv||0;migrateQ();migrate8();
+  if(!S.w)S.w={1:{seq:S.seq,done:S.done,quiz:S.quiz,qset:S.qset||{},sheet:S.sheet,mis:S.mis||{}}};
+  useWeek(WK,true);save();return true;
+}catch(e){return false}}
 function markSaved(){S.lastSv=Date.now();S.remSnooze=0;save();hideRemind()}
-function qrSvg(txt){try{if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({scalable:true,margin:2})}catch(e){return ''}}
+function qrSvg(txt){try{if(typeof qrcode!=='function')return '';const q=qrcode(0,'L');q.addData(txt);q.make();return q.createSvgTag({scalable:true,margin:2})}catch(e){return ''}}
 function renderSave(){const t=T(),c=code();
   const mailto='mailto:?subject='+encodeURIComponent(t.svT)+'&body='+encodeURIComponent(t.svP+'\n\n'+c);
   const wa='https://wa.me/?text='+encodeURIComponent(t.svT+t.sep+c);
   const qr=qrSvg(c);
   $('sv').innerHTML=`<div><h3>${t.svT}</h3><p>${t.svP}</p><div class="code" id="svc">${esc(c)}</div>`+
-    (qr?`<div class="qr-wrap" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px"><div style="width:160px;height:160px;background:#fff;padding:8px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center" id="svqr">${qr}</div><p style="margin:0;font-size:14px;color:var(--soft);flex:1;min-width:180px">${esc(t.svQr)}</p></div>`:'')+
+    (qr?`<div class="qr-wrap" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px"><div style="width:220px;height:220px;background:#fff;padding:10px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center" id="svqr">${qr}</div><p style="margin:0;font-size:14px;color:var(--soft);flex:1;min-width:180px">${esc(t.svQr)}</p></div>`:'')+
     `<div class="nav" style="margin-top:0;flex-wrap:wrap;gap:8px"><button class="btn" id="svcp">${t.svCopy}</button><button class="btn ghost" id="svdl" ${canDL()?'':'hidden'}>${t.svFile}</button><a class="btn ghost" id="svml" href="${mailto}">${t.svMail}</a><a class="btn ghost" id="svwap" target="_blank" rel="noopener" href="${wa}">${t.svWa}</a></div><p id="svm" style="margin:8px 0 0"></p></div>
   <div><h3>${t.rsT}</h3><p>${t.rsP}</p><textarea id="rsx" placeholder="HTR1-..."></textarea><div class="nav" style="margin-top:8px"><button class="btn" id="rsb">${t.rsBtn}</button><label class="btn ghost" style="cursor:pointer">${S.lang==='fr'?'Ouvrir un fichier':'Open a file'}<input type="file" id="rsf" accept=".txt,text/plain" hidden></label></div><p id="rsm" style="margin:8px 0 0"></p></div>`;
   const qrEl=$('svqr');if(qrEl){const svg=qrEl.querySelector('svg');if(svg){svg.style.width='100%';svg.style.height='100%';svg.style.display='block'}}
@@ -4188,6 +4207,7 @@ addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{if(!/^#semaine-/.test(location.hash))drawRoute()});ro.observe($('route'));
 if(!S.w)S.w={1:{seq:S.seq||0,done:S.done||{},quiz:S.quiz||{},qset:S.qset||{},sheet:S.sheet||{},mis:S.mis||{}}};
 migrateQ();migrate8();useWeek(1,true);
+if(location.hash&&/^#(r=|HTR1-)/.test(location.hash)){if(restore(location.hash)){history.replaceState(null,'',location.pathname)}}
 setLang(S.lang);
 if(!S.chosen){$('choose').hidden=false;$('cfr').focus()}
 const pick=l=>{S.chosen=true;setLang(l);$('choose').hidden=true};
